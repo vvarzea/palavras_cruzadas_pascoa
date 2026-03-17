@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Palavras Cruzadas da Páscoa — VanBerto's</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+*{ box-sizing:border-box; margin:0; padding:0; }
+body{ font-family:'Nunito',sans-serif; background:linear-gradient(160deg,#fdf6ee 0%,#fff0f5 50%,#f0f8ff 100%); min-height:100vh; padding:12px; }
+#app{ max-width:680px; margin:0 auto; }
+
+h1{ font-family:'Fredoka One',cursive; font-size:28px; text-align:center; background:linear-gradient(135deg,#f9a03f,#f7c948,#ff6b9d); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:4px; }
+.subtitle{ text-align:center; font-size:14px; color:#94a3b8; margin-bottom:14px; font-weight:700; }
+.teacher-badge{ display:flex; align-items:center; justify-content:center; gap:6px; background:rgba(109,191,138,0.1); border:1.5px solid rgba(109,191,138,0.4); border-radius:30px; padding:5px 16px; font-size:12px; font-weight:800; color:#16a34a; margin:0 auto 14px; width:fit-content; }
+
+/* VanBerto */
+.vb-wrap{ display:flex; align-items:flex-start; gap:12px; margin-bottom:16px; animation:vbWalk 14s linear infinite; }
+@keyframes vbWalk{ 0%{transform:translateX(-10%)} 50%{transform:translateX(10%)} 100%{transform:translateX(-10%)} }
+.vb-svg{ width:90px; flex-shrink:0; filter:drop-shadow(0 4px 12px rgba(249,160,63,0.3)); animation:vbFloat 3s ease-in-out infinite; }
+@keyframes vbFloat{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+.vb-eyelid{ transform-origin:40px 23px; animation:vbBlink 5s ease-in-out infinite; }
+@keyframes vbBlink{ 0%,92%,100%{transform:scaleY(0)} 95%{transform:scaleY(1)} }
+.vb-arm-wave{ transform-origin:63px 44px; animation:vbWave 1.5s ease-in-out infinite; }
+@keyframes vbWave{ 0%{transform:rotate(0deg)} 25%{transform:rotate(-18deg)} 50%{transform:rotate(0deg)} 75%{transform:rotate(-18deg)} 100%{transform:rotate(0deg)} }
+.vb-balloon{ flex:1; background:linear-gradient(135deg,#fffde7,#fff8ee); border:2.5px solid #f9a03f; border-radius:20px; padding:12px 16px 10px; position:relative; font-size:15px; font-weight:800; color:#5a3e2b; line-height:1.7; box-shadow:0 3px 12px rgba(249,160,63,0.15); }
+.vb-balloon::before{ content:''; position:absolute; top:18px; left:-13px; border-top:9px solid transparent; border-bottom:9px solid transparent; border-right:14px solid #f9a03f; }
+.vb-balloon::after{ content:''; position:absolute; top:20px; left:-10px; border-top:7px solid transparent; border-bottom:7px solid transparent; border-right:11px solid #fffde7; }
+.vb-sig{ font-size:10px; color:#b08060; margin-top:5px; padding-top:5px; border-top:1px solid #f9d7a0; text-align:center; }
+
+/* Grid */
+.grid-wrap{ background:white; border-radius:20px; padding:14px; box-shadow:0 4px 20px rgba(0,0,0,0.08); margin-bottom:16px; overflow-x:auto; }
+.grid-table{ border-collapse:collapse; margin:0 auto; }
+.grid-cell{ width:36px; height:36px; border:1.5px solid transparent; position:relative; background:transparent; }
+.grid-cell.active{ border-color:#e0d0c0; background:#fffdf8; }
+.grid-cell.black{ background:transparent; border-color:transparent; pointer-events:none; }
+.grid-cell input{ width:100%; height:100%; border:none; background:transparent; text-align:center; font-family:'Fredoka One',cursive; font-size:18px; text-transform:uppercase; color:#5a3e2b; outline:none; cursor:pointer; padding:0; }
+.grid-cell input:focus{ background:rgba(249,160,63,0.15); }
+.grid-cell.active input{ background:rgba(249,160,63,0.2); }
+.grid-cell.highlight input{ background:rgba(249,160,63,0.1); }
+.grid-cell.correct input{ background:rgba(109,191,138,0.2); color:#16a34a; }
+.grid-cell.wrong input{ background:rgba(239,68,68,0.12); color:#dc2626; }
+.cell-num{ position:absolute; top:1px; left:2px; font-size:8px; font-weight:900; color:#b08060; line-height:1; pointer-events:none; font-family:'Nunito',sans-serif; }
+
+/* Clues panel */
+.clues-wrap{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+.clues-section{ background:white; border-radius:16px; padding:14px; box-shadow:0 3px 12px rgba(0,0,0,0.07); }
+.clues-title{ font-family:'Fredoka One',cursive; font-size:15px; color:#f9a03f; margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+.clue-item{ display:flex; align-items:flex-start; gap:6px; margin-bottom:8px; cursor:pointer; padding:5px 7px; border-radius:8px; transition:all 0.15s; }
+.clue-item:hover{ background:rgba(249,160,63,0.08); }
+.clue-item.active{ background:rgba(249,160,63,0.15); }
+.clue-item.solved{ opacity:0.5; }
+.clue-num{ font-family:'Fredoka One',cursive; font-size:12px; color:#f9a03f; min-width:20px; flex-shrink:0; }
+.clue-text{ font-size:12px; color:#5a3e2b; line-height:1.5; font-weight:700; }
+.clue-emoji{ font-size:14px; flex-shrink:0; }
+
+/* Buttons */
+.btn-row{ display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+.btn{ padding:11px 18px; font-family:'Fredoka One',cursive; font-size:15px; border:none; border-radius:12px; cursor:pointer; transition:transform 0.1s; flex:1; }
+.btn:hover{ transform:translateY(-2px); }
+.btn-check{ background:linear-gradient(135deg,#f9a03f,#f7c948); color:white; box-shadow:0 4px 12px rgba(249,160,63,0.35); }
+.btn-hint{ background:rgba(249,160,63,0.12); border:1.5px solid rgba(249,160,63,0.4); color:#e65100; }
+.btn-reset{ background:rgba(239,68,68,0.1); border:1.5px solid rgba(239,68,68,0.3); color:#dc2626; }
+.btn-speak{ background:rgba(109,191,138,0.12); border:1.5px solid rgba(109,191,138,0.4); color:#16a34a; }
+
+/* Feedback */
+.msg-box{ background:rgba(249,160,63,0.08); border:1.5px solid rgba(249,160,63,0.3); border-radius:14px; padding:12px 16px; font-size:14px; font-weight:800; color:#5a3e2b; margin-bottom:12px; display:none; text-align:center; }
+.msg-box.ok{ background:rgba(109,191,138,0.1); border-color:rgba(109,191,138,0.4); color:#16a34a; display:block; }
+.msg-box.err{ background:rgba(239,68,68,0.08); border-color:rgba(239,68,68,0.3); color:#dc2626; display:block; }
+.msg-box.info{ background:rgba(249,160,63,0.08); border-color:rgba(249,160,63,0.3); color:#e65100; display:block; }
+
+/* Progress */
+.prog-row{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.prog-wrap{ flex:1; background:#f0e8e0; border-radius:20px; height:14px; overflow:hidden; }
+.prog-bar{ height:100%; border-radius:20px; background:linear-gradient(90deg,#f9a03f,#f7c948); transition:width 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+.prog-label{ font-family:'Fredoka One',cursive; font-size:13px; color:#b08060; white-space:nowrap; }
+
+/* Selected clue highlight */
+.selected-clue-box{ background:linear-gradient(135deg,rgba(249,160,63,0.08),rgba(247,201,72,0.08)); border:2px solid rgba(249,160,63,0.4); border-radius:14px; padding:10px 14px; margin-bottom:12px; font-size:14px; font-weight:800; color:#5a3e2b; min-height:46px; display:flex; align-items:center; gap:8px; }
+.selected-clue-num{ font-family:'Fredoka One',cursive; font-size:18px; color:#f9a03f; }
+
+/* Victory */
+.victory-wrap{ display:none; background:white; border-radius:20px; padding:24px; box-shadow:0 8px 32px rgba(249,160,63,0.2); text-align:center; margin-top:16px; border:3px solid rgba(249,160,63,0.4); }
+.victory-wrap.show{ display:block; animation:victoryPop 0.5s ease; }
+@keyframes victoryPop{ 0%{transform:scale(0.9);opacity:0} 100%{transform:scale(1);opacity:1} }
+.dance-wrap{ display:flex; justify-content:center; gap:18px; align-items:flex-end; margin:14px 0; }
+.vb-dance { filter:drop-shadow(0 0 12px #f9a03f); animation:dance 0.5s ease-in-out infinite alternate; }
+.vb-dance2{ filter:drop-shadow(0 0 12px #ff6b9d); animation:dance2 0.5s ease-in-out infinite alternate; animation-delay:0.25s; }
+.vb-dance3{ filter:drop-shadow(0 0 12px #6dbf8a); animation:dance 0.5s ease-in-out infinite alternate; animation-delay:0.12s; }
+@keyframes dance { 0%{transform:translateY(0) rotate(-8deg) scale(1)} 100%{transform:translateY(-18px) rotate(8deg) scale(1.06)} }
+@keyframes dance2{ 0%{transform:translateY(-18px) rotate(8deg) scale(1.06)} 100%{transform:translateY(0) rotate(-8deg) scale(1)} }
+.arm-lu{ transform-origin:12px 34px; animation:armLU 0.5s ease-in-out infinite alternate; }
+.arm-ru{ transform-origin:68px 34px; animation:armRU 0.5s ease-in-out infinite alternate; animation-delay:0.25s; }
+.arm-la{ transform-origin:12px 34px; animation:armLA 0.5s ease-in-out infinite alternate; animation-delay:0.12s; }
+.arm-ra{ transform-origin:68px 34px; animation:armRA 0.5s ease-in-out infinite alternate; animation-delay:0.12s; }
+@keyframes armLU{ 0%{transform:rotate(-30deg)} 100%{transform:rotate(10deg)} }
+@keyframes armRU{ 0%{transform:rotate(30deg)} 100%{transform:rotate(-10deg)} }
+@keyframes armLA{ 0%{transform:rotate(10deg)} 100%{transform:rotate(-30deg)} }
+@keyframes armRA{ 0%{transform:rotate(-10deg)} 100%{transform:rotate(30deg)} }
+.star-row{ display:flex; justify-content:center; gap:6px; font-size:28px; margin:8px 0; }
+.star-row span{ animation:starSpin 1.5s ease-in-out infinite; }
+.star-row span:nth-child(2){animation-delay:0.2s} .star-row span:nth-child(3){animation-delay:0.4s}
+.star-row span:nth-child(4){animation-delay:0.6s} .star-row span:nth-child(5){animation-delay:0.8s}
+@keyframes starSpin{ 0%,100%{transform:scale(1) rotate(0deg)} 50%{transform:scale(1.3) rotate(180deg)} }
+.badge-row{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:10px 0; }
+.badge{ background:rgba(249,160,63,0.1); border:1.5px solid rgba(249,160,63,0.35); border-radius:20px; padding:4px 12px; font-size:12px; font-weight:800; color:#e65100; }
+
+/* Sound */
+#soundBtn{ position:fixed; top:12px; right:12px; z-index:999; background:white; border:2px solid #e0d0c0; border-radius:50%; width:42px; height:42px; font-size:18px; cursor:pointer; box-shadow:0 3px 10px rgba(0,0,0,0.1); }
+
+/* Confetti */
+.confetti-piece{ position:fixed; border-radius:3px; pointer-events:none; z-index:9999; animation:confettiFall linear forwards; }
+@keyframes confettiFall{ 0%{transform:translateY(-20px) rotate(0deg);opacity:1} 100%{transform:translateY(110vh) rotate(720deg);opacity:0} }
+
+@media(max-width:480px){
+  .clues-wrap{ grid-template-columns:1fr; }
+  .grid-cell{ width:30px; height:30px; }
+  .grid-cell input{ font-size:15px; }
+  .cell-num{ font-size:7px; }
+}
+</style>
+</head>
+<body>
+<button id="soundBtn" onclick="toggleSound()">🔊</button>
+<div id="app">
+
+<h1>🥚 Palavras Cruzadas da Páscoa</h1>
+<div class="subtitle">Com o VanBerto's 🤖 — Misto 1.º e 2.º Ciclo</div>
+<div class="teacher-badge">👩‍🏫 Professora Vanda Várzea</div>
+
+<!-- VanBerto -->
+<div class="vb-wrap">
+  <svg class="vb-svg" viewBox="0 0 80 80">
+    <defs><linearGradient id="vbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff3e0"/><stop offset="100%" stop-color="#ffe0b2"/></linearGradient><linearGradient id="vbv" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f9a03f"/><stop offset="100%" stop-color="#f7c948"/></linearGradient></defs>
+    <circle cx="40" cy="40" r="34" fill="rgba(249,160,63,0.15)"/>
+    <rect x="18" y="30" width="44" height="32" rx="14" fill="url(#vbg)"/>
+    <circle cx="40" cy="46" r="7" fill="#d4a57a"/>
+    <rect x="22" y="10" width="36" height="26" rx="13" fill="url(#vbg)"/>
+    <rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vbv)"/>
+    <rect class="vb-eyelid" x="26" y="15" width="28" height="16" rx="8" fill="#fff3e0" opacity="0.9"/>
+    <circle cx="33" cy="23" r="2.5" fill="#5a3e2b"/><circle cx="47" cy="23" r="2.5" fill="#5a3e2b"/>
+    <circle cx="34.5" cy="21.5" r="1" fill="white"/><circle cx="48.5" cy="21.5" r="1" fill="white"/>
+    <path d="M34 28 Q40 33 46 28" stroke="#5a3e2b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <line x1="40" y1="10" x2="40" y2="4" stroke="#f9a03f" stroke-width="2.5"/>
+    <circle cx="40" cy="3" r="2.5" fill="#f9a03f"/>
+    <rect x="12" y="34" width="6" height="20" rx="3" fill="#f9c87a"/>
+    <rect class="vb-arm-wave" x="62" y="34" width="6" height="20" rx="3" fill="#f9c87a"/>
+    <rect x="22" y="58" width="12" height="8" rx="3" fill="#5a3e2b"/>
+    <rect x="46" y="58" width="12" height="8" rx="3" fill="#5a3e2b"/>
+  </svg>
+  <div class="vb-balloon">
+    Olá! 👋 Vamos descobrir palavras sobre a Páscoa?<br>
+    Clica numa pista para eu te ajudar! 🔊<br>
+    Preenche a grelha e encontra as 11 palavras! 🥚
+    <div class="vb-sig">© Professora Vanda Várzea</div>
+  </div>
+</div>
+
+<!-- Progress -->
+<div class="prog-row">
+  <span class="prog-label">0 / 12</span>
+  <div class="prog-wrap"><div class="prog-bar" id="progBar" style="width:0%"></div></div>
+  <span class="prog-label" id="progPct">0%</span>
+</div>
+
+<!-- Selected clue display -->
+<div class="selected-clue-box" id="selectedClue">
+  <span style="font-size:22px;">👆</span>
+  <span style="font-size:13px;color:#94a3b8;">Clica numa pista ou numa célula da grelha para começar!</span>
+</div>
+
+<!-- Grid -->
+<div class="grid-wrap">
+  <table class="grid-table" id="grid"></table>
+</div>
+
+<!-- Buttons -->
+<div class="btn-row">
+  <button class="btn btn-speak" onclick="speakCurrentClue()">🔊 Ouvir pista</button>
+  <button class="btn btn-hint" onclick="giveHint()">💡 Dica</button>
+  <button class="btn btn-check" onclick="checkAll()">✔ Verificar</button>
+  <button class="btn btn-reset" onclick="resetGrid()">🔄 Reiniciar</button>
+</div>
+
+<div id="msgBox" class="msg-box"></div>
+
+<!-- Clues -->
+<div class="clues-wrap">
+  <div class="clues-section">
+    <div class="clues-title">➡️ Horizontal</div>
+    <div id="cluesH"></div>
+  </div>
+  <div class="clues-section">
+    <div class="clues-title">⬇️ Vertical</div>
+    <div id="cluesV"></div>
+  </div>
+</div>
+
+<!-- Victory -->
+<div class="victory-wrap" id="victoryWrap">
+  <div style="font-size:56px;animation:victoryPop 0.5s ease;">🏆</div>
+  <h1 style="font-size:28px;margin:8px 0;">Parabéns! 🎉</h1>
+  <div class="star-row"><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span></div>
+  <div class="dance-wrap">
+    <svg class="vb-dance2" width="76" viewBox="0 0 80 80"><defs><linearGradient id="vgFL" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fce7f3"/><stop offset="100%" stop-color="#fbcfe8"/></linearGradient><linearGradient id="vvFL" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff6b9d"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(255,107,157,0.2)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#vgFL)"/><circle cx="40" cy="46" r="7" fill="#f9a8d4"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#vgFL)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vvFL)"/><circle cx="33" cy="23" r="2.5" fill="#1a0a2e"/><circle cx="47" cy="23" r="2.5" fill="#1a0a2e"/><path d="M33 27 Q40 32 47 27" stroke="#1a0a2e" stroke-width="2" fill="none" stroke-linecap="round"/><line x1="40" y1="10" x2="40" y2="4" stroke="#ff6b9d" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#ff6b9d"/><rect class="arm-la" x="5" y="30" width="6" height="20" rx="3" fill="#fbcfe8"/><rect class="arm-ra" x="69" y="30" width="6" height="20" rx="3" fill="#fbcfe8"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1a0a2e" transform="rotate(-8 28 62)"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1a0a2e" transform="rotate(8 52 62)"/></svg>
+    <svg class="vb-dance" width="94" viewBox="0 0 80 80"><defs><linearGradient id="vgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff3e0"/><stop offset="100%" stop-color="#ffe0b2"/></linearGradient><linearGradient id="vvF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f9a03f"/><stop offset="100%" stop-color="#f7c948"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(249,160,63,0.25)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#vgF)"/><circle cx="40" cy="46" r="7" fill="#d4a57a"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#vgF)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vvF)"/><circle cx="33" cy="23" r="2.5" fill="#5a3e2b"/><circle cx="47" cy="23" r="2.5" fill="#5a3e2b"/><path d="M33 27 Q40 32 47 27" stroke="#5a3e2b" stroke-width="2.5" fill="none" stroke-linecap="round"/><line x1="40" y1="10" x2="40" y2="4" stroke="#f9a03f" stroke-width="2"/><circle cx="40" cy="3" r="3" fill="#f9a03f"/><rect class="arm-lu" x="5" y="30" width="7" height="22" rx="3.5" fill="#f9c87a"/><rect class="arm-ru" x="68" y="30" width="7" height="22" rx="3.5" fill="#f9c87a"/><rect x="22" y="58" width="12" height="9" rx="4" fill="#5a3e2b" transform="rotate(-12 28 63)"/><rect x="46" y="58" width="12" height="9" rx="4" fill="#5a3e2b" transform="rotate(12 52 63)"/></svg>
+    <svg class="vb-dance3" width="76" viewBox="0 0 80 80"><defs><linearGradient id="vgFG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e8f5e9"/><stop offset="100%" stop-color="#c8e6c9"/></linearGradient><linearGradient id="vvFG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6dbf8a"/><stop offset="100%" stop-color="#4caf50"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(109,191,138,0.2)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#vgFG)"/><circle cx="40" cy="46" r="7" fill="#a5d6a7"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#vgFG)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vvFG)"/><circle cx="33" cy="23" r="2.5" fill="#2e7d4f"/><circle cx="47" cy="23" r="2.5" fill="#2e7d4f"/><path d="M33 27 Q40 32 47 27" stroke="#2e7d4f" stroke-width="2" fill="none" stroke-linecap="round"/><line x1="40" y1="10" x2="40" y2="4" stroke="#6dbf8a" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#6dbf8a"/><rect class="arm-la" x="5" y="30" width="6" height="20" rx="3" fill="#c8e6c9"/><rect class="arm-ra" x="69" y="30" width="6" height="20" rx="3" fill="#c8e6c9"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#2e7d4f" transform="rotate(10 28 63)"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#2e7d4f" transform="rotate(-10 52 63)"/></svg>
+  </div>
+  <p style="font-family:'Fredoka One',cursive;font-size:18px;color:#f9a03f;margin-bottom:10px;">Encontraste todas as 11 palavras! 🥚🌸</p>
+  <div class="badge-row">
+    <span class="badge">🐇 COELHO</span><span class="badge">🦋 BORBOLETA</span><span class="badge">🥚 OVO</span>
+    <span class="badge">🌺 PÁSCOA</span><span class="badge">🌸 PRIMAVERA</span><span class="badge">🍞 FOLAR</span>
+    <span class="badge">🍫 CHOCOLATE</span><span class="badge">🟠 LARANJA</span><span class="badge">🥚 OVO</span>
+    <span class="badge">🌷 FLORES</span><span class="badge">🪺 NINHO</span><span class="badge">🥕 CENOURA</span><span class="badge">🟠 LARANJA</span>
+  </div>
+  <p style="font-size:11px;color:#94a3b8;margin-top:8px;">© Professora Vanda Várzea</p>
+  <button class="btn btn-check" onclick="resetGrid()" style="margin-top:10px;max-width:240px;display:block;margin-left:auto;margin-right:auto;">🔄 Jogar Novamente</button>
+</div>
+</div>
+
+<script>
+// ─── Crossword Data ────────────────────────────────────────────────────────
+var WORDS = [
+  {id:1,  word:"COELHO",    display:"COELHO",    row:2,  col:0,  dir:"H", emoji:"🐇", clue:"Animal que esconde os ovos na Páscoa"},
+  {id:2,  word:"FOLAR",     display:"FOLAR",     row:0,  col:0,  dir:"H", emoji:"🍞", clue:"Pão doce tradicional da Páscoa portuguesa"},
+  {id:3,  word:"BORBOLETA", display:"BORBOLETA", row:4,  col:0,  dir:"H", emoji:"🦋", clue:"Inseto símbolo do renascimento da natureza"},
+  {id:4,  word:"PASCOA",    display:"PÁSCOA",    row:6,  col:2,  dir:"H", emoji:"🌺", clue:"Nome da festa da Primavera — sem acento"},
+  {id:5,  word:"PRIMAVERA", display:"PRIMAVERA", row:8,  col:0,  dir:"H", emoji:"🌸", clue:"Estação do ano em que se celebra a Páscoa"},
+  {id:6,  word:"FLORES",    display:"FLORES",    row:10, col:0,  dir:"H", emoji:"🌷", clue:"Plantas coloridas que desabrocham na Páscoa"},
+  {id:7,  word:"CHOCOLATE", display:"CHOCOLATE", row:12, col:0,  dir:"H", emoji:"🍫", clue:"Ingrediente dos ovos oferecidos na Páscoa"},
+  {id:8,  word:"OVO",       display:"OVO",       row:0,  col:1,  dir:"V", emoji:"🥚", clue:"Símbolo da Páscoa que pintamos e escondemos"},
+  {id:9,  word:"NINHO",     display:"NINHO",     row:0,  col:11, dir:"V", emoji:"🪺", clue:"Local onde os pássaros põem os seus ovos"},
+  {id:10, word:"CENOURA",   display:"CENOURA",   row:6,  col:10, dir:"V", emoji:"🥕", clue:"Vegetal favorito do coelho da Páscoa"},
+  {id:11, word:"LARANJA",   display:"LARANJA",   row:6,  col:12, dir:"V", emoji:"🟠", clue:"Cor das cenouras e das flores de Primavera"},
+];
+var ROWS=13, COLS=15;
+var grid=[], wordCells={}, cellWords={}, solved={};
+var currentWord=null, soundOn=true;
+var confettiColors=['#f9a03f','#f7c948','#ff6b9d','#6dbf8a','#64b4ff','#c77dff'];
+
+// ─── Build grid data ────────────────────────────────────────────────────────
+function buildGrid(){
+  grid=[];
+  cellWords={};
+  wordCells={};
+  for(var r=0;r<ROWS;r++){
+    grid.push([]);
+    for(var c=0;c<COLS;c++) grid[r].push({letter:'',active:false});
+  }
+  WORDS.forEach(function(w){
+    wordCells[w.id]=[];
+    for(var i=0;i<w.word.length;i++){
+      var r=w.dir==='H'?w.row:w.row+i;
+      var c=w.dir==='H'?w.col+i:w.col;
+      grid[r][c]={letter:w.word[i],active:true};
+      wordCells[w.id].push([r,c]);
+      var key=r+','+c;
+      if(!cellWords[key]) cellWords[key]=[];
+      cellWords[key].push(w.id);
+    }
+  });
+}
+
+// ─── Render grid ────────────────────────────────────────────────────────────
+function renderGrid(){
+  var table=document.getElementById('grid');
+  table.innerHTML='';
+  // Collect starting positions
+  var startCells={};
+  WORDS.forEach(function(w){ startCells[w.row+','+w.col]=(startCells[w.row+','+w.col]||[]).concat([w.id]); });
+  
+  for(var r=0;r<ROWS;r++){
+    var tr=document.createElement('tr');
+    for(var c=0;c<COLS;c++){
+      var td=document.createElement('td');
+      td.className='grid-cell'+(grid[r][c].active?' active':' black');
+      td.id='cell-'+r+'-'+c;
+      if(grid[r][c].active){
+        var key=r+','+c;
+        // Number
+        if(startCells[key]){
+          var nums=startCells[key].map(function(id){return id;}).join('/');
+          var numDiv=document.createElement('div');
+          numDiv.className='cell-num';
+          numDiv.textContent=nums;
+          td.appendChild(numDiv);
+        }
+        // Input
+        var inp=document.createElement('input');
+        inp.type='text';
+        inp.maxLength=1;
+        inp.dataset.row=r;
+        inp.dataset.col=c;
+        inp.addEventListener('click',function(e){ onCellClick(+this.dataset.row,+this.dataset.col); });
+        inp.addEventListener('input',function(e){ onCellInput(this,+this.dataset.row,+this.dataset.col); });
+        inp.addEventListener('keydown',function(e){ onCellKey(e,this,+this.dataset.row,+this.dataset.col); });
+        td.appendChild(inp);
+      }
+      tr.appendChild(td);
+    }
+    table.appendChild(tr);
+  }
+}
+
+// ─── Render clues ────────────────────────────────────────────────────────────
+function renderClues(){
+  var hDiv=document.getElementById('cluesH'), vDiv=document.getElementById('cluesV');
+  hDiv.innerHTML=''; vDiv.innerHTML='';
+  WORDS.forEach(function(w){
+    var div=document.createElement('div');
+    div.className='clue-item';
+    div.id='clue-'+w.id;
+    div.innerHTML='<span class="clue-num">'+w.id+'</span><span class="clue-emoji">'+w.emoji+'</span><span class="clue-text">'+w.clue+'</span>';
+    div.onclick=function(){ selectWord(w.id); };
+    (w.dir==='H'?hDiv:vDiv).appendChild(div);
+  });
+}
+
+// ─── Word selection ────────────────────────────────────────────────────────
+function selectWord(id){
+  currentWord=id;
+  var w=WORDS.find(function(x){return x.id===id;});
+  // Highlight
+  clearHighlights();
+  wordCells[id].forEach(function(rc){
+    var td=document.getElementById('cell-'+rc[0]+'-'+rc[1]);
+    if(td) td.classList.add('highlight');
+  });
+  // Update clue display
+  var box=document.getElementById('selectedClue');
+  box.innerHTML='<span class="selected-clue-num">'+id+(w.dir==='H'?'→':'↓')+'</span><span style="font-size:20px;">'+w.emoji+'</span><span style="font-size:13px;font-weight:800;color:#5a3e2b;">'+w.clue+'</span>';
+  // Highlight clue item
+  document.querySelectorAll('.clue-item').forEach(function(el){el.classList.remove('active');});
+  var ci=document.getElementById('clue-'+id);
+  if(ci){ci.classList.add('active');ci.scrollIntoView({block:'nearest'});}
+  // Focus first empty cell
+  var cells=wordCells[id];
+  for(var i=0;i<cells.length;i++){
+    var inp=getInput(cells[i][0],cells[i][1]);
+    if(inp && !inp.value){ inp.focus(); break; }
+    if(i===cells.length-1) getInput(cells[0][0],cells[0][1]).focus();
+  }
+}
+
+function clearHighlights(){
+  document.querySelectorAll('.grid-cell').forEach(function(td){td.classList.remove('highlight','active');});
+}
+
+function onCellClick(r,c){
+  var key=r+','+c;
+  var wids=cellWords[key];
+  if(!wids||!wids.length) return;
+  if(wids.length===1 || !currentWord || wids.indexOf(currentWord)===-1){
+    selectWord(wids[0]);
+  } else {
+    // Toggle between crossing words
+    var idx=(wids.indexOf(currentWord)+1)%wids.length;
+    selectWord(wids[idx]);
+  }
+}
+
+function onCellInput(inp,r,c){
+  var val=inp.value.toUpperCase().replace(/[^A-Z]/g,'');
+  inp.value=val?val[val.length-1]:'';
+  checkWordComplete();
+  if(inp.value && currentWord){
+    // Advance to next cell
+    var cells=wordCells[currentWord];
+    for(var i=0;i<cells.length-1;i++){
+      if(cells[i][0]===r && cells[i][1]===c){
+        var next=getInput(cells[i+1][0],cells[i+1][1]);
+        if(next) next.focus();
+        break;
+      }
+    }
+  }
+}
+
+function onCellKey(e,inp,r,c){
+  if(e.key==='Backspace' && !inp.value && currentWord){
+    var cells=wordCells[currentWord];
+    for(var i=1;i<cells.length;i++){
+      if(cells[i][0]===r && cells[i][1]===c){
+        var prev=getInput(cells[i-1][0],cells[i-1][1]);
+        if(prev){prev.value='';prev.focus();}
+        break;
+      }
+    }
+  }
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='ArrowDown') e.preventDefault();
+}
+
+function getInput(r,c){
+  var td=document.getElementById('cell-'+r+'-'+c);
+  return td?td.querySelector('input'):null;
+}
+
+// ─── Check word complete ───────────────────────────────────────────────────
+function checkWordComplete(){
+  WORDS.forEach(function(w){
+    if(solved[w.id]) return;
+    var cells=wordCells[w.id];
+    var correct=true;
+    for(var i=0;i<cells.length;i++){
+      var inp=getInput(cells[i][0],cells[i][1]);
+      if(!inp||inp.value!==w.word[i]){correct=false;break;}
+    }
+    if(correct){
+      solved[w.id]=true;
+      // Mark green
+      cells.forEach(function(rc){
+        var td=document.getElementById('cell-'+rc[0]+'-'+rc[1]);
+        if(td) td.classList.add('correct');
+      });
+      // Mark clue solved
+      var ci=document.getElementById('clue-'+w.id);
+      if(ci) ci.classList.add('solved');
+      // Sound
+      playCorrect();
+      launchConfetti();
+      showMsg('✅ '+w.emoji+' '+w.display+' — correto!','ok');
+      // Update progress
+      updateProgress();
+      // Check all done
+      if(Object.keys(solved).length===WORDS.length) setTimeout(showVictory,800);
+    }
+  });
+}
+
+function updateProgress(){
+  var n=Object.keys(solved).length;
+  var pct=Math.round(n/WORDS.length*100);
+  document.getElementById('progBar').style.width=pct+'%';
+  document.querySelector('.prog-row .prog-label').textContent=n+' / '+WORDS.length;
+  document.getElementById('progPct').textContent=pct+'%';
+}
+
+// ─── Check all ────────────────────────────────────────────────────────────
+function checkAll(){
+  var wrong=0, empty=0, done=Object.keys(solved).length;
+  WORDS.forEach(function(w){
+    if(solved[w.id]) return;
+    var cells=wordCells[w.id];
+    var allFilled=true;
+    cells.forEach(function(rc){
+      var inp=getInput(rc[0],rc[1]);
+      if(!inp||!inp.value) allFilled=false;
+    });
+    if(!allFilled){empty++;return;}
+    var correct=true;
+    cells.forEach(function(rc,i){
+      var inp=getInput(rc[0],rc[1]);
+      if(inp&&inp.value!==w.word[i]) correct=false;
+    });
+    if(!correct){
+      wrong++;
+      cells.forEach(function(rc){
+        var td=document.getElementById('cell-'+rc[0]+'-'+rc[1]);
+        if(td){td.classList.add('wrong');setTimeout(function(){td.classList.remove('wrong');},1500);}
+      });
+    }
+  });
+  if(wrong>0){
+    playError();
+    showMsg('❌ '+wrong+' palavra(s) com erros — assinaladas a vermelho!','err');
+  } else if(empty>0){
+    showMsg('⚠️ Ainda tens '+(WORDS.length-done)+' palavras por preencher!','info');
+  } else {
+    showVictory();
+  }
+}
+
+// ─── Hint ─────────────────────────────────────────────────────────────────
+function giveHint(){
+  if(!currentWord){showMsg('💡 Clica primeiro numa pista!','info');return;}
+  var w=WORDS.find(function(x){return x.id===currentWord;});
+  if(solved[w.id]){showMsg('✅ Esta palavra já está correta!','ok');return;}
+  var cells=wordCells[w.id];
+  for(var i=0;i<cells.length;i++){
+    var inp=getInput(cells[i][0],cells[i][1]);
+    if(inp && inp.value!==w.word[i]){
+      inp.value=w.word[i];
+      var td=document.getElementById('cell-'+cells[i][0]+'-'+cells[i][1]);
+      if(td){td.style.background='rgba(199,125,255,0.2)';setTimeout(function(t){t.style.background='';},1500);}
+      checkWordComplete();
+      showMsg('💡 Letra revelada: '+w.word[i]+' (posição '+(i+1)+')','info');
+      return;
+    }
+  }
+  showMsg('✅ Palavra já está correta!','ok');
+}
+
+// ─── Speech ───────────────────────────────────────────────────────────────
+function speakCurrentClue(){
+  if(!currentWord){speakText('Clica numa pista para eu a ler em voz alta!');return;}
+  var w=WORDS.find(function(x){return x.id===currentWord;});
+  speakText(w.id+(w.dir==='H'?' horizontal':' vertical')+': '+w.clue);
+}
+
+function speakText(text){
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(text);
+  u.lang='pt-PT'; u.rate=0.9; u.pitch=1.1; u.volume=1;
+  window.speechSynthesis.speak(u);
+}
+
+// ─── Victory ─────────────────────────────────────────────────────────────
+function showVictory(){
+  document.getElementById('victoryWrap').classList.add('show');
+  playVictory();
+  launchConfetti(); launchConfetti(); 
+  setTimeout(launchConfetti,800); setTimeout(launchConfetti,1600);
+  speakText('Parabéns! Encontraste todas as doze palavras! Muito bem!');
+  document.getElementById('victoryWrap').scrollIntoView({behavior:'smooth'});
+}
+
+// ─── Helpers ─────────────────────────────────────────────────────────────
+function showMsg(text,type){
+  var box=document.getElementById('msgBox');
+  box.textContent=text; box.className='msg-box '+type;
+  clearTimeout(box._t);
+  box._t=setTimeout(function(){box.className='msg-box';},3000);
+}
+
+function resetGrid(){
+  solved={};
+  currentWord=null;
+  document.getElementById('victoryWrap').classList.remove('show');
+  document.getElementById('progBar').style.width='0%';
+  document.querySelector('.prog-row .prog-label').textContent='0 / 11';
+  document.getElementById('progPct').textContent='0%';
+  document.getElementById('selectedClue').innerHTML='<span style="font-size:22px;">👆</span><span style="font-size:13px;color:#94a3b8;">Clica numa pista ou numa célula da grelha para começar!</span>';
+  document.getElementById('msgBox').className='msg-box';
+  document.querySelectorAll('.grid-cell input').forEach(function(inp){inp.value='';});
+  document.querySelectorAll('.grid-cell').forEach(function(td){td.classList.remove('correct','wrong','highlight','active');});
+  document.querySelectorAll('.clue-item').forEach(function(el){el.classList.remove('active','solved');});
+}
+
+function launchConfetti(){
+  for(var i=0;i<30;i++){
+    (function(i){setTimeout(function(){
+      var el=document.createElement('div');
+      el.className='confetti-piece';
+      el.style.left=Math.random()*100+'vw';
+      el.style.background=confettiColors[Math.floor(Math.random()*confettiColors.length)];
+      el.style.width=(Math.random()*10+7)+'px'; el.style.height=(Math.random()*10+7)+'px';
+      el.style.borderRadius=Math.random()>0.5?'50%':'3px';
+      el.style.animationDuration=(Math.random()*1.5+1.5)+'s';
+      document.body.appendChild(el);
+      setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},3500);
+    },i*50);})(i);
+  }
+}
+
+// ─── Sound ────────────────────────────────────────────────────────────────
+var AC=null;
+function getAC(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();return AC;}
+function tone(freq,dur,vol,type){
+  if(!soundOn)return;
+  var ac=getAC(),o=ac.createOscillator(),g=ac.createGain();
+  o.connect(g);g.connect(ac.destination);o.type=type||'sine';
+  o.frequency.setValueAtTime(freq,ac.currentTime);
+  g.gain.setValueAtTime(vol||0.25,ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+dur);
+  o.start();o.stop(ac.currentTime+dur+0.02);
+}
+function playCorrect(){tone(523,0.1,0.2);setTimeout(function(){tone(659,0.1,0.2);},100);setTimeout(function(){tone(784,0.2,0.2);},200);}
+function playError(){tone(220,0.15,0.2);setTimeout(function(){tone(180,0.2,0.2);},150);}
+function playVictory(){[[784,0],[988,120],[1175,240],[1319,360],[1568,520],[1319,680],[1568,900]].forEach(function(n){setTimeout(function(){tone(n[0],0.2,0.22,'square');},n[1]);});}
+function toggleSound(){soundOn=!soundOn;document.getElementById('soundBtn').textContent=soundOn?'🔊':'🔇';}
+
+// ─── Init ──────────────────────────────────────────────────────────────────
+buildGrid();
+renderGrid();
+renderClues();
+</script>
+</body>
+</html>
